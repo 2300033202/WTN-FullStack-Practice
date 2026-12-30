@@ -1,0 +1,209 @@
+{
+  "info": {
+    "name": "Gadapa Real Estate API",
+    "description": "Wipro TalentNext Java Full Stack Capstone - Complete API collection via API Gateway. Update baseUrl to http://localhost:8088 if Jenkins uses port 8080.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "agentEmail", "value": "ravi.agent@gadapa.local" },
+    { "key": "visitDate", "value": "2027-01-10" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth Service",
+      "item": [
+        {
+          "name": "Login (saves token automatically)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "const data = pm.response.json();",
+                "if (data.token) { pm.collectionVariables.set('token', data.token); }"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"sita.customer@gadapa.local\",\n  \"password\": \"REPLACE_FROM_YOUR_ENV\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Demo Buyer\",\n  \"email\": \"buyer.demo@gadapa.local\",\n  \"phone\": \"9848011223\",\n  \"password\": \"REPLACE_WITH_STRONG_PASSWORD\",\n  \"role\": \"CUSTOMER\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Current User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. User Profile Service",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/users/me"
+          }
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sita Mahalakshmi\",\n  \"phone\": \"9849054321\",\n  \"city\": \"Vijayawada\",\n  \"bio\": \"Looking for a sunlit 2 BHK home.\"\n}" },
+            "url": "{{baseUrl}}/api/users/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Search & Properties (OpenFeign + Resilience4j)",
+      "item": [
+        {
+          "name": "Search 2 BHK in Vijayawada",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/search?listingType=SALE&bhk=2&city=Vijayawada"
+          }
+        },
+        {
+          "name": "Get Property Details (#1)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/properties/1"
+          }
+        },
+        {
+          "name": "Create Property (Agent/Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"East Facing 2 BHK in Patamata\",\n  \"description\": \"Ventilated flat near main road.\",\n  \"listingType\": \"SALE\",\n  \"propertyType\": \"APARTMENT\",\n  \"price\": 6200000,\n  \"bhk\": 2,\n  \"bathrooms\": 2,\n  \"areaSqft\": 1140,\n  \"floorNumber\": \"2nd\",\n  \"totalFloors\": 5,\n  \"facing\": \"East\",\n  \"furnishing\": \"SEMI_FURNISHED\",\n  \"city\": \"Vijayawada\",\n  \"locality\": \"Patamata\",\n  \"parking\": true,\n  \"lift\": true,\n  \"amenities\": \"Parking,Lift,Security\"\n}" },
+            "url": "{{baseUrl}}/api/properties"
+          }
+        },
+        {
+          "name": "Admin Approve Pending Listing",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"AVAILABLE\"\n}" },
+            "url": "{{baseUrl}}/api/properties/8/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Enquiries (publishes Kafka enquiry-created)",
+      "item": [
+        {
+          "name": "Send Enquiry",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"propertyId\": 1,\n  \"propertyTitle\": \"Sunlit 2 BHK near Benz Circle\",\n  \"city\": \"Vijayawada\",\n  \"locality\": \"Benz Circle\",\n  \"agentEmail\": \"{{agentEmail}}\",\n  \"agentName\": \"Ravi Teja\",\n  \"customerPhone\": \"9849054321\",\n  \"message\": \"Is covered car parking included?\"\n}" },
+            "url": "{{baseUrl}}/api/enquiries"
+          }
+        },
+        {
+          "name": "Agent: Mark Enquiry Contacted",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{ \"status\": \"CONTACTED\" }" },
+            "url": "{{baseUrl}}/api/enquiries/1/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Site Visits (publishes Kafka visit-booked)",
+      "item": [
+        {
+          "name": "Book Visit",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"propertyId\": 1,\n  \"propertyTitle\": \"Sunlit 2 BHK near Benz Circle\",\n  \"city\": \"Vijayawada\",\n  \"locality\": \"Benz Circle\",\n  \"agentEmail\": \"{{agentEmail}}\",\n  \"agentName\": \"Ravi Teja\",\n  \"visitDate\": \"{{visitDate}}\",\n  \"timeSlot\": \"10:30 am\"\n}" },
+            "url": "{{baseUrl}}/api/visits"
+          }
+        },
+        {
+          "name": "Check Booked Slots",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/visits/property/1/booked-slots?date={{visitDate}}"
+          }
+        },
+        {
+          "name": "Agent: Confirm Visit",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{ \"status\": \"CONFIRMED\" }" },
+            "url": "{{baseUrl}}/api/visits/1/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Notifications (Kafka consumer)",
+      "item": [
+        {
+          "name": "My Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/notifications/my"
+          }
+        },
+        {
+          "name": "Unread Count",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/notifications/my/unread-count"
+          }
+        }
+      ]
+    }
+  ]
+}

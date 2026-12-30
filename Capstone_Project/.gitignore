@@ -1,0 +1,37 @@
+# Maven / Java build outputs
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Node / Vite frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Local runtime uploads & logs
+uploads/
+logs/
+*.log
+*.pid
+
+# Environment & secrets (NEVER commit .env)
+.env
+.env.*
+!.env.example
+
+# Local Kafka data (if kept inside project)
+kafka-logs/
+kraft-combined-logs/
+
+# IDEs & OS
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.DS_Store
+Thumbs.db

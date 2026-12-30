@@ -1,0 +1,47 @@
+server:
+  port: ${PROPERTY_PORT:8083}
+
+spring:
+  application:
+    name: property-service
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 15MB
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/gadapa_property?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  secret: ${JWT_SECRET}
+
+app:
+  upload-dir: ${UPLOAD_DIR:./uploads}
+  demo-agent-email: ${DEMO_AGENT_EMAIL:ravi.agent@gadapa.local}
+  demo-agent-name: Ravi Teja
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    com.gadapa.property: INFO

@@ -1,0 +1,48 @@
+server:
+  port: ${AUTH_PORT:8081}
+
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/gadapa_auth?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+app:
+  demo:
+    admin-email: ${DEMO_ADMIN_EMAIL:admin@gadapa.local}
+    admin-password: ${DEMO_ADMIN_PASSWORD:}
+    agent-email: ${DEMO_AGENT_EMAIL:ravi.agent@gadapa.local}
+    agent-password: ${DEMO_AGENT_PASSWORD:}
+    customer-email: ${DEMO_CUSTOMER_EMAIL:sita.customer@gadapa.local}
+    customer-password: ${DEMO_CUSTOMER_PASSWORD:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    com.gadapa.auth: INFO

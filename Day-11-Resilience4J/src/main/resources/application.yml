@@ -1,0 +1,19 @@
+server:
+  port: 8097
+spring:
+  application:
+    name: day11-resilience4j
+resilience4j:
+  circuitbreaker:
+    instances:
+      courseService:
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 2
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,circuitbreakers
